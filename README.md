@@ -74,8 +74,8 @@ MARROK guarantees that slide elements never collide or overlay each other across
 - **Posted History Cadence Analysis (`analyzePostHistoryCadence`):** Inspects your posted Vault history (`postStatus === 'posted'`) to prevent consecutive same-color posts on your social grid.
 - **Harmonious Conflict Resolution (`resolveHarmoniousPaletteWithoutRepetition`):** Automatically rotates to the least-used harmonious palette when an AI-synthesized topic matches a recently used accent color, and displays a live **Recommended Next Palette** banner inside the Theme Customizer.
 
-### 🎬 In-Browser 9:16 Motion Reel (`Create → Reel` · `src/lib/motion/`) & Multi-Act Film Studio (`Film Studio` · `video-studio/`)
-- **In-Browser 9:16 Canvas Motion Reel (`Create → Reel`):**
+### 🎬 In-Browser 9:16 Quick Reel (`Create → Reel → Quick Reel` · `src/lib/motion/`) & Multi-Act Film Studio (`Create → Reel → Film Studio` · `video-studio/`)
+- **In-Browser 9:16 Canvas Motion Reel (`Create → Reel → Quick Reel`):**
   - Renders MARROK's OLED base background, radial ambient glow, `108px` engineering grid, CAD safe-zone reticles (`SYS_REF // 1080x1920.CAD_SAFE // MOTION_REEL`), glowing `32×32px` `drawMarrokVectorBadge` header + `MARROK` wordmark, elevated dark surface cards, and animated scene pagination footer directly in the browser.
   - **4 Spring-Physics Templates:**
     - `marrok-slides` (**MARROK Slide Deck**): Animates your full carousel or single-slide deck with orbital hub schematics, 3-stage pipelines, live typing code terminals, counting benchmark metrics with sparklines, and spring-animated bilingual EN/AR headlines and body copy.
@@ -83,11 +83,11 @@ MARROK guarantees that slide elements never collide or overlay each other across
     - `brand-intro` (**MARROK Brand Intro**): Staggered geometric matrix build, radial scatter reveal of the MARROK vector logo, and bilingual slide lockup.
     - `product-showcase` (**Architecture & Metrics**): Problem hook card, UI assembly, staggered mechanisms, and a 200x metric counter.
   - **48kHz Procedural SFX Synthesizer & Video Exporter:** Synthesizes mathematical sound effects (`click`, `pop`, `thump`, `whoosh`) synced to scene keyframes and exports muxed **1080×1920 WebM/MP4 Video**, **16-bit PCM WAV Audio**, or **Standalone HTML**.
-- **Multi-Act 16:9 & 9:16 Film Studio (`Film Studio` · `video-studio/`):**
-  - Config-driven (`project.json`) multi-act HTML/DOM stage (`scene.html`) with SHA-256 cached ElevenLabs & Gemini TTS voiceovers, 48kHz 24-bit stereo DSP music + SFX stems, FFmpeg sidechain ducking (`apad` + `asplit=2`), headless Playwright Chromium 60fps rendering (`16:9` & `9:16`), standalone Bundled HTML export, and `ffprobe` + contact-sheet QA.
+- **Multi-Act 16:9 & 9:16 Film Studio (`Create → Reel → Film Studio` · `video-studio/`):**
+  - Full-bleed lazy-loaded sub-mode inside `Create → Reel` (or promoted in 1 click via **Open in Film Studio ↗** from `Quick Reel`). Config-driven (`project.json`) multi-act HTML/DOM stage (`scene.html`) with SHA-256 cached ElevenLabs & Gemini TTS voiceovers, 48kHz 24-bit stereo DSP music + SFX stems, FFmpeg sidechain ducking (`apad` + `asplit=2`), headless Playwright Chromium 60fps rendering (`16:9` & `9:16`), standalone Bundled HTML export, and `ffprobe` + contact-sheet QA.
 
 ### 🚀 Consolidated Publish & Posts Hub — Direct Buffer + Zernio APIs (`src/components/studio/PublishingHubWorkspace.tsx`, `src/components/studio/PostManagerPanel.tsx`)
-Switch between **`Create`**, **`Film Studio`**, and **`Publish`** from the top header to access the flattened **`Inbox → Draft → Schedule`** workspace:
+Switch between **`Create`** and **`Publish`** from the top header to access the flattened **`Inbox → Draft → Schedule`** workspace:
 - **100% Direct 4-Channel API Routing:**
   - **Buffer Free GraphQL API (`https://api.buffer.com`):** Directly publishes or schedules carousels and single-slide posts to **Instagram (`@marrok_org`)**, **Facebook (`Marrok (Algiers)`)**, and **LinkedIn (`Marrok`)** (10-slot rolling queue per channel, using `metadata.instagram.type: 'post'` for native multi-slide Instagram carousels).
   - **Zernio Free REST API v1 (`https://zernio.com/api/v1`) & Hosted MCP Server (`https://mcp.zernio.com/mcp`):** Directly publishes or schedules **TikTok Photo Carousels (`@marrokorg`, up to 35 `9:16` slides)** and **Instagram (`@marrok_org`)** with unlimited posts on Zernio's 2-account Free Tier.

@@ -86,6 +86,8 @@ export interface StudioCommandBarProps {
   pipelineStatus: string | null;
   activePostFormat: PostFormat;
   onSwitchPostFormat: (format: PostFormat) => void;
+  reelEngineMode?: 'quick' | 'film-studio';
+  onReelEngineModeChange?: (mode: 'quick' | 'film-studio') => void;
   isExpanded: boolean;
   onSetIsExpanded: React.Dispatch<React.SetStateAction<boolean>>;
   isSheetOpen: boolean;
@@ -141,6 +143,8 @@ export const StudioCommandBar: React.FC<StudioCommandBarProps> = ({
   pipelineStatus,
   activePostFormat,
   onSwitchPostFormat,
+  reelEngineMode = 'quick',
+  onReelEngineModeChange,
   isExpanded,
   onSetIsExpanded,
   isSheetOpen,
@@ -173,6 +177,148 @@ export const StudioCommandBar: React.FC<StudioCommandBarProps> = ({
   inputValidationError,
   onShowToast,
 }) => {
+  const isFilmStudioMode = activePostFormat === 'reel' && reelEngineMode === 'film-studio';
+
+  const renderFormatSwitcher = (className: string) => (
+    <div
+      role="group"
+      aria-label="Post format selector"
+      className={className}
+    >
+      <button
+        type="button"
+        data-testid="format-toggle-carousel"
+        onClick={() => onSwitchPostFormat('carousel')}
+        className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+          activePostFormat === 'carousel'
+            ? 'bg-white/12 text-white'
+            : 'text-slate-400 hover:text-white'
+        }`}
+        style={activePostFormat === 'carousel' ? { color: theme.accent } : undefined}
+        title="Multi-Slide Carousel (1080×1920)"
+      >
+        <Layers className="w-3 h-3" />
+        <span>Carousel</span>
+      </button>
+
+      <button
+        type="button"
+        data-testid="format-toggle-single"
+        onClick={() => onSwitchPostFormat('single')}
+        className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+          activePostFormat === 'single'
+            ? 'bg-white/12 text-white'
+            : 'text-slate-400 hover:text-white'
+        }`}
+        style={activePostFormat === 'single' ? { color: theme.accent } : undefined}
+        title="Single-Slide Poster with Headlines, Body & Takeaways"
+      >
+        <ImageIcon className="w-3 h-3" />
+        <span>Single Slide</span>
+      </button>
+
+      <button
+        type="button"
+        data-testid="format-toggle-meme"
+        onClick={() => onSwitchPostFormat('meme')}
+        className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+          activePostFormat === 'meme'
+            ? 'bg-white/12 text-white'
+            : 'text-slate-400 hover:text-white'
+        }`}
+        style={activePostFormat === 'meme' ? { color: theme.accent } : undefined}
+        title="Standalone Meme Post (Clean full-bleed card + AI caption)"
+      >
+        <Smile className="w-3 h-3" />
+        <span>Meme</span>
+      </button>
+
+      <button
+        type="button"
+        data-testid="format-toggle-reel"
+        onClick={() => onSwitchPostFormat('reel')}
+        className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+          activePostFormat === 'reel'
+            ? 'bg-white/12 text-white'
+            : 'text-slate-400 hover:text-white'
+        }`}
+        style={activePostFormat === 'reel' ? { color: theme.accent } : undefined}
+        title="9:16 Quick Reel (Browser Canvas) or Multi-Act 16:9 & 9:16 Film Studio (Local VO/FFmpeg)"
+      >
+        <Film className="w-3 h-3" />
+        <span>Reel</span>
+        <span className="hidden xl:inline text-[9px] font-mono opacity-70">9:16</span>
+      </button>
+    </div>
+  );
+
+  const renderReelEngineToggle = () => (
+    <div
+      role="group"
+      aria-label="Reel engine mode"
+      data-testid="reel-engine-toggle"
+      className="flex items-center bg-black/55 p-0.5 rounded-xl border border-white/[0.1] shrink-0"
+    >
+      <button
+        type="button"
+        data-testid="reel-engine-quick"
+        aria-pressed={reelEngineMode === 'quick'}
+        onClick={() => onReelEngineModeChange?.('quick')}
+        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+          reelEngineMode === 'quick'
+            ? 'bg-white/14 text-white shadow-sm'
+            : 'text-slate-400 hover:text-white'
+        }`}
+        title="9:16 Browser Canvas Motion Reel from your active slides"
+      >
+        <Zap
+          className="w-3 h-3 shrink-0"
+          style={reelEngineMode === 'quick' ? { color: theme.accent } : undefined}
+        />
+        <span>Quick Reel</span>
+        <span className="hidden md:inline text-[10px] font-mono font-normal text-slate-400">
+          9:16 Browser
+        </span>
+      </button>
+
+      <button
+        type="button"
+        data-testid="reel-engine-film-studio"
+        aria-pressed={reelEngineMode === 'film-studio'}
+        onClick={() => onReelEngineModeChange?.('film-studio')}
+        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+          reelEngineMode === 'film-studio'
+            ? 'bg-white/14 text-white shadow-sm'
+            : 'text-slate-400 hover:text-white'
+        }`}
+        title="Multi-Act 16:9 & 9:16 HTML/VO Film Studio (Local FFmpeg Engine)"
+      >
+        <Film
+          className="w-3 h-3 shrink-0"
+          style={reelEngineMode === 'film-studio' ? { color: theme.accent } : undefined}
+        />
+        <span>Film Studio</span>
+        <span className="hidden md:inline text-[10px] font-mono font-normal text-slate-400">
+          16:9 &amp; 9:16 Local VO/FFmpeg
+        </span>
+      </button>
+    </div>
+  );
+
+  if (isFilmStudioMode) {
+    return (
+      <div
+        data-testid="film-studio-command-strip"
+        className="relative z-30 shrink-0 flex flex-wrap items-center justify-between gap-2 bg-[#0b1118]/95 border border-white/10 rounded-2xl px-2 py-1.5 shadow-xl backdrop-blur-xl"
+      >
+        {renderFormatSwitcher(
+          'flex items-center bg-black/50 p-0.5 rounded-xl border border-white/[0.08] shrink-0 overflow-x-auto max-w-full'
+        )}
+        {renderReelEngineToggle()}
+      </div>
+    );
+  }
+
   return (
     <div
       onDragOver={(e) => {
@@ -266,76 +412,9 @@ export const StudioCommandBar: React.FC<StudioCommandBarProps> = ({
         )}
 
         {/* Post Format Segmented Toggle (4 Formats: Carousel, Single Slide, Meme, Motion Reel) */}
-        <div
-          role="group"
-          aria-label="Post format selector"
-          className="hidden sm:flex items-center bg-black/50 p-0.5 rounded-xl border border-white/[0.08] shrink-0"
-        >
-          <button
-            type="button"
-            data-testid="format-toggle-carousel"
-            onClick={() => onSwitchPostFormat('carousel')}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activePostFormat === 'carousel'
-                ? 'bg-white/12 text-white'
-                : 'text-slate-400 hover:text-white'
-            }`}
-            style={activePostFormat === 'carousel' ? { color: theme.accent } : undefined}
-            title="Multi-Slide Carousel (1080×1920)"
-          >
-            <Layers className="w-3 h-3" />
-            <span>Carousel</span>
-          </button>
-
-          <button
-            type="button"
-            data-testid="format-toggle-single"
-            onClick={() => onSwitchPostFormat('single')}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activePostFormat === 'single'
-                ? 'bg-white/12 text-white'
-                : 'text-slate-400 hover:text-white'
-            }`}
-            style={activePostFormat === 'single' ? { color: theme.accent } : undefined}
-            title="Single-Slide Poster with Headlines, Body & Takeaways"
-          >
-            <ImageIcon className="w-3 h-3" />
-            <span>Single Slide</span>
-          </button>
-
-          <button
-            type="button"
-            data-testid="format-toggle-meme"
-            onClick={() => onSwitchPostFormat('meme')}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activePostFormat === 'meme'
-                ? 'bg-white/12 text-white'
-                : 'text-slate-400 hover:text-white'
-            }`}
-            style={activePostFormat === 'meme' ? { color: theme.accent } : undefined}
-            title="Standalone Meme Post (Clean full-bleed card + AI caption)"
-          >
-            <Smile className="w-3 h-3" />
-            <span>Meme</span>
-          </button>
-
-          <button
-            type="button"
-            data-testid="format-toggle-reel"
-            onClick={() => onSwitchPostFormat('reel')}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activePostFormat === 'reel'
-                ? 'bg-white/12 text-white'
-                : 'text-slate-400 hover:text-white'
-            }`}
-            style={activePostFormat === 'reel' ? { color: theme.accent } : undefined}
-            title="In-Browser 9:16 Canvas Motion Reel (from Carousel Slides — use Film Studio for multi-act 16:9 & 9:16 HTML/VO films)"
-          >
-            <Film className="w-3 h-3" />
-            <span>Reel</span>
-            <span className="hidden xl:inline text-[9px] font-mono opacity-70">9:16</span>
-          </button>
-        </div>
+        {renderFormatSwitcher(
+          'hidden sm:flex items-center bg-black/50 p-0.5 rounded-xl border border-white/[0.08] shrink-0'
+        )}
 
         {/* Direct Top-Bar Media / Video Upload Button by Post Format */}
         {activePostFormat === 'meme' ? (
@@ -447,6 +526,19 @@ export const StudioCommandBar: React.FC<StudioCommandBarProps> = ({
           )}
         </button>
       </form>
+
+      {/* Reel Engine Sub-Mode Strip (Quick Reel vs Film Studio) */}
+      {activePostFormat === 'reel' && (
+        <div
+          data-testid="reel-engine-strip"
+          className="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border border-white/[0.08] bg-[#0b1118]/90"
+        >
+          <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+            Reel Engine
+          </span>
+          {renderReelEngineToggle()}
+        </div>
+      )}
 
       {inputValidationError && (
         <div

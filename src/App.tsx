@@ -20,11 +20,6 @@ const PublishingHubWorkspace = lazy(() =>
     default: m.PublishingHubWorkspace,
   }))
 );
-const VideoStudioWorkspace = lazy(() =>
-  import('./components/studio/video/VideoStudioWorkspace').then((m) => ({
-    default: m.VideoStudioWorkspace,
-  }))
-);
 import {
   CarouselData,
   DEFAULT_PALETTES,
@@ -35,7 +30,10 @@ import {
 } from './types';
 import { DEFAULT_STARTER_DECK } from './lib/presets';
 import { sanitizeFullCarousel } from './lib/textSanitizer';
-import { filterRelevantHookVariants } from './lib/studio/formatWorkspace';
+import {
+  filterRelevantHookVariants,
+  resolveEffectivePostFormat,
+} from './lib/studio/formatWorkspace';
 import { parseCarouselData } from './lib/validation/carousel';
 import { runQAChecks } from './lib/qaChecks';
 import { runPlatformRiskChecks } from './lib/riskChecks';
@@ -156,7 +154,8 @@ export default function App() {
   }, [carousel]);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-  const [activePhase, setActivePhase] = useState<'studio' | 'publish' | 'video'>('studio');
+  const [activePhase, setActivePhase] = useState<'studio' | 'publish'>('studio');
+  const [reelEngineMode, setReelEngineMode] = useState<'quick' | 'film-studio'>('quick');
   const [publishHubTab, setPublishHubTab] = useState<
     'inbox' | 'draft' | 'schedule' | 'single' | 'program' | 'posts' | 'bulk' | 'storage'
   >('draft');
@@ -282,8 +281,14 @@ export default function App() {
     [pushCarouselHistory]
   );
 
+  const isFilmStudioActive =
+    activePhase === 'studio' &&
+    resolveEffectivePostFormat(carousel) === 'reel' &&
+    reelEngineMode === 'film-studio';
+
   // Global Keyboard Shortcuts for Undo (Ctrl+Z / Cmd+Z) and Redo (Ctrl+Y / Cmd+Shift+Z)
   useEffect(() => {
+    if (isFilmStudioActive) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return;
@@ -301,7 +306,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleUndo, handleRedo]);
+  }, [isFilmStudioActive, handleUndo, handleRedo]);
 
   // Select or Custom Palette Update
   const handleSelectPalette = (palette: ThemePalette) => {
@@ -318,6 +323,7 @@ export default function App() {
   };
 
   const handleResetDraft = () => {
+    setReelEngineMode('quick');
     if (savedPosts.length > 0) {
       const latestSaved = savedPosts[0].deck;
       const sanitizedLatest = sanitizeFullCarousel(latestSaved);
@@ -384,6 +390,7 @@ export default function App() {
   };
 
   const handleSelectSavedPost = (record: SavedPostRecord) => {
+    setReelEngineMode('quick');
     const cleanDeck = sanitizeFullCarousel({
       ...record.deck,
       id: record.id,
@@ -490,6 +497,7 @@ export default function App() {
         lastSavedTime={lastSavedTime}
         onResetDraft={handleResetDraft}
         activePhase={activePhase}
+        isFilmStudioActive={isFilmStudioActive}
         onPhaseChange={(phase) => {
           setActivePhase(phase);
         }}
@@ -498,7 +506,11 @@ export default function App() {
       />
 
       {/* Primary Viewport: Either Phase 1 (Creation Studio) or Phase 2 (Separated Full-Page Publishing Hub) */}
-      <main className="flex-1 lg:min-h-0 max-w-[1440px] w-full mx-auto px-2.5 sm:px-6 py-2 sm:py-3 pb-20 lg:pb-3 flex flex-col">
+      <main
+        className={`flex-1 lg:min-h-0 max-w-[1440px] w-full mx-auto px-2.5 sm:px-6 py-2 sm:py-3 ${
+          isFilmStudioActive ? 'pb-3' : 'pb-20 lg:pb-3'
+        } flex flex-col`}
+      >
         {activePhase === 'publish' ? (
           <Suspense
             fallback={
@@ -525,24 +537,11 @@ export default function App() {
               onImportVaultJson={handleImportVault}
             />
           </Suspense>
-        ) : activePhase === 'video' ? (
-          <Suspense
-            fallback={
-              <div className="flex-1 flex items-center justify-center text-xs font-mono text-slate-400">
-                Loading Film Studio...
-              </div>
-            }
-          >
-            <VideoStudioWorkspace
-              theme={currentPalette}
-              initialProjectId={activeFilmProjectId}
-              onShowToast={showToast}
-              onAuthRequired={() => setAuthStatus('unauthenticated')}
-            />
-          </Suspense>
         ) : (
           <>
-            {editingPostFromManagerId && carousel.id === editingPostFromManagerId && (
+            {!isFilmStudioActive &&
+              editingPostFromManagerId &&
+              carousel.id === editingPostFromManagerId && (
               <div className="mb-2 px-3 py-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-mono text-[10px] font-bold uppercase shrink-0">
@@ -605,10 +604,14 @@ export default function App() {
                 setPublishHubTab(tab || 'single');
                 setActivePhase('publish');
               }}
+              reelEngineMode={reelEngineMode}
+              onReelEngineModeChange={setReelEngineMode}
+              activeFilmProjectId={activeFilmProjectId}
               onOpenInFilmStudio={(projectId) => {
                 setActiveFilmProjectId(projectId);
-                setActivePhase('video');
+                setReelEngineMode('film-studio');
               }}
+              onAuthRequired={() => setAuthStatus('unauthenticated')}
             />
           </>
         )}

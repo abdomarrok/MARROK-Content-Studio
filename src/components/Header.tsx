@@ -14,7 +14,6 @@ import {
   FolderOpen,
   LogOut,
   KeyRound,
-  Film,
 } from 'lucide-react';
 import { ThemePalette } from '../types.ts';
 
@@ -35,9 +34,10 @@ interface HeaderProps {
   deckStatus?: 'draft' | 'ready' | 'posted';
   onSaveToVault?: () => void;
   isSavingPost?: boolean;
-  activePhase?: 'studio' | 'publish' | 'video';
+  activePhase?: 'studio' | 'publish';
+  isFilmStudioActive?: boolean;
   isPeakProgramActive?: boolean;
-  onPhaseChange?: (phase: 'studio' | 'publish' | 'video') => void;
+  onPhaseChange?: (phase: 'studio' | 'publish') => void;
   onOpenPeakProgram?: () => void;
   authenticatedUser?: string | null;
   onLogout?: () => void;
@@ -61,10 +61,12 @@ export const Header: React.FC<HeaderProps> = ({
   onSaveToVault,
   isSavingPost = false,
   activePhase = 'studio',
+  isFilmStudioActive = false,
   onPhaseChange,
   authenticatedUser,
   onLogout,
 }) => {
+  const showDeckControls = activePhase === 'studio' && !isFilmStudioActive;
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -119,30 +121,13 @@ export const Header: React.FC<HeaderProps> = ({
                     ? 'bg-white/12 text-white'
                     : 'text-slate-400 hover:text-white'
                 }`}
-                title="Create Carousels, Single Slides, Memes & In-Browser 9:16 Canvas Motion Reels"
+                title="Create Carousels, Single Slides, Memes, Quick Reels & Film Studio Projects"
               >
                 <Layers
                   className="w-3.5 h-3.5 shrink-0"
                   style={{ color: activePhase === 'studio' ? currentPalette.accent : undefined }}
                 />
                 <span>Create</span>
-              </button>
-              <button
-                type="button"
-                data-testid="header-phase-video"
-                onClick={() => onPhaseChange('video')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  activePhase === 'video'
-                    ? 'bg-white/12 text-white'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-                title="Multi-Act 16:9 & 9:16 HTML/VO Film Studio (Local FFmpeg Engine)"
-              >
-                <Film
-                  className="w-3.5 h-3.5 shrink-0"
-                  style={{ color: activePhase === 'video' ? currentPalette.accent : undefined }}
-                />
-                <span>Film Studio</span>
               </button>
               <button
                 type="button"
@@ -169,7 +154,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Zone 2: Quiet Studio History & Canvas Utilities (Desktop md:+) */}
         <nav className="hidden md:flex items-center gap-4 text-xs font-medium text-slate-400">
-          {activePhase === 'studio' && (onUndo || onRedo) && (
+          {showDeckControls && (onUndo || onRedo) && (
             <div className="flex items-center gap-0.5 pr-3 border-r border-white/[0.08]">
               <button
                 type="button"
@@ -198,7 +183,7 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           )}
 
-          {(activePhase === 'studio' || activePhase === 'video') && (
+          {activePhase === 'studio' && (
             <button
               type="button"
               onClick={onOpenThemeCustomizer}
@@ -213,7 +198,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {activePhase === 'studio' && onOpenContactSheet && (
+          {showDeckControls && onOpenContactSheet && (
             <button
               type="button"
               onClick={onOpenContactSheet}
@@ -242,7 +227,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {activePhase === 'studio' && onSaveToVault && (
+          {showDeckControls && onSaveToVault && (
             <button
               type="button"
               disabled={isSavingPost}
@@ -301,7 +286,7 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 {/* Mobile-only Quick History & Studio Controls */}
                 <div className="md:hidden space-y-0.5 pb-1 mb-1 border-b border-white/[0.08]">
-                  {activePhase === 'studio' && (onUndo || onRedo) && (
+                  {showDeckControls && (onUndo || onRedo) && (
                     <div className="flex items-center gap-1 px-1 py-1">
                       <button
                         type="button"
@@ -349,7 +334,7 @@ export const Header: React.FC<HeaderProps> = ({
                     </button>
                   )}
 
-                  {activePhase === 'studio' && onOpenContactSheet && (
+                  {showDeckControls && onOpenContactSheet && (
                     <button
                       type="button"
                       onClick={() => {
@@ -364,14 +349,14 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                 </div>
 
-                {/* Saved Timestamp (Studio Phase Only) */}
-                {activePhase === 'studio' && lastSavedTime && (
+                {/* Saved Timestamp (Carousel/Quick Deck Mode Only) */}
+                {showDeckControls && lastSavedTime && (
                   <div className="px-2.5 py-1.5 text-[11px] font-mono tabular-nums text-slate-400">
                     Saved {lastSavedTime}
                   </div>
                 )}
 
-                {activePhase === 'studio' && onResetDraft && (
+                {showDeckControls && onResetDraft && (
                   <button
                     type="button"
                     onClick={() => {

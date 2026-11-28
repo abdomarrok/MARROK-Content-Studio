@@ -59,6 +59,7 @@ export function compressImageClientSide(file: File): Promise<CompressedImageResu
 interface UseStudioShortcutsAndClipboardParams {
   slidesCount: number;
   isExpanded: boolean;
+  disabled?: boolean;
   onCollapseExpanded: () => void;
   onChangeSlide: (updater: (prev: number) => number) => void;
   onPasteImageFile: (file: File) => void;
@@ -72,12 +73,14 @@ interface UseStudioShortcutsAndClipboardParams {
 export function useStudioShortcutsAndClipboard({
   slidesCount,
   isExpanded,
+  disabled = false,
   onCollapseExpanded,
   onChangeSlide,
   onPasteImageFile,
   onOpenContactSheet,
 }: UseStudioShortcutsAndClipboardParams): void {
   useEffect(() => {
+    if (disabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
         e.target instanceof HTMLInputElement ||
@@ -113,9 +116,10 @@ export function useStudioShortcutsAndClipboard({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [slidesCount, isExpanded, onCollapseExpanded, onChangeSlide, onOpenContactSheet]);
+  }, [disabled, slidesCount, isExpanded, onCollapseExpanded, onChangeSlide, onOpenContactSheet]);
 
   useEffect(() => {
+    if (disabled) return;
     const handleGlobalPaste = (e: ClipboardEvent) => {
       const items = e.clipboardData?.items;
       if (!items) return;
@@ -134,6 +138,6 @@ export function useStudioShortcutsAndClipboard({
 
     window.addEventListener('paste', handleGlobalPaste);
     return () => window.removeEventListener('paste', handleGlobalPaste);
-  }, [onPasteImageFile]);
+  }, [disabled, onPasteImageFile]);
 }
 

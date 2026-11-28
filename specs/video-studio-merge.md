@@ -4,9 +4,9 @@
 
 This specification documents the integration of the multi-project deterministic **Film Studio** (`video-studio/`) into `MARROK-TikTok-Carousel-Studio` (`marrok-content-studio`).
 
-- **Top-Level Navigation (`src/components/Header.tsx`)**: Ordered **Create** → **Film Studio** → **Publish**.
-- **Existing `src/lib/motion/` (`Create → Reel`)**: Remains the client-side, serverless-compatible in-browser 9:16 HTML5 Canvas + `WebCodecs`/`MediaRecorder` Motion Reel engine for carousel decks.
-- **Merged `video-studio/` (`Film Studio`)**: Adds a config-driven (`project.json`), frame-accurate multi-act `16:9` & `9:16` HTML/DOM + Playwright Chromium + FFmpeg broadcast rendering pipeline, ElevenLabs/Gemini TTS voiceover synthesis with SHA-256 content-hash caching (`audio/.cache-manifest.json`), procedural music + 5 SFX synthesis, dynamic FFmpeg sidechain mixing (`apad` + `asplit=2`), `16:9` / `9:16` / `--fast` exports, standalone Bundled HTML export, and `ffprobe` + `qa-sheet.png` verification.
+- **Top-Level Navigation (`src/components/Header.tsx`)**: Clean 2-phase workflow ordered **Create** → **Publish**. When **Create → Reel → Film Studio** is active, deck-only header controls (`Undo`/`Redo`, `All Slides`, `Save Draft`, `Reset Draft`) hide automatically while `Theme` and `Vault` remain accessible.
+- **Existing `src/lib/motion/` (`Create → Reel → Quick Reel`)**: Default Reel sub-mode; remains the client-side, serverless-compatible in-browser 9:16 HTML5 Canvas + `WebCodecs`/`MediaRecorder` Motion Reel engine for carousel decks, with a 1-click **Open in Film Studio ↗** handoff.
+- **Merged `video-studio/` (`Create → Reel → Film Studio`)**: Full-bleed lazy-loaded sub-mode inside `Create → Reel` (kept in its own Vite chunk and auto-exiting back to `Quick Reel` when switching formats, loading a Vault post, or resetting a draft). Adds a config-driven (`project.json`), frame-accurate multi-act `16:9` & `9:16` HTML/DOM + Playwright Chromium + FFmpeg broadcast rendering pipeline, ElevenLabs/Gemini TTS voiceover synthesis with SHA-256 content-hash caching (`audio/.cache-manifest.json`), procedural music + 5 SFX synthesis, dynamic FFmpeg sidechain mixing (`apad` + `asplit=2`), `16:9` / `9:16` / `--fast` exports, standalone Bundled HTML export, and `ffprobe` + `qa-sheet.png` verification.
 
 ## 2. Architectural & Security Boundaries
 

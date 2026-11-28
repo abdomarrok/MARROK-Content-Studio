@@ -2,13 +2,13 @@
 
 ## Quick facts
 - React 19 + TypeScript 7, Vite 8, Tailwind v4, Express (`server.ts` + `api/index.ts`), `@google/genai`; single npm package `marrok-content-studio`, no workspaces. Node `>=22` (`.nvmrc` = 22).
-- Path alias `@/*` -> repo root (tsconfig + vite). HTTP flow: `server.ts` -> Express `api/index.ts` + Vite middleware (dev when `NODE_ENV !== 'production'`) or `dist/` static (prod). UI flow: `src/main.tsx` -> `src/App.tsx` (`AuthGateModal`, lazy modals) -> top-bar workflow **Create** (`src/components/AutonomousStudio.tsx`) -> **Film Studio** (`src/components/studio/video/VideoStudioWorkspace.tsx`, local Express multi-act 16:9 & 9:16 HTML/VO engine) -> **Publish** (`src/components/studio/PublishingHubWorkspace.tsx`).
+- Path alias `@/*` -> repo root (tsconfig + vite). HTTP flow: `server.ts` -> Express `api/index.ts` + Vite middleware (dev when `NODE_ENV !== 'production'`) or `dist/` static (prod). UI flow: `src/main.tsx` -> `src/App.tsx` (`AuthGateModal`, lazy modals) -> top-bar workflow **Create** (`src/components/AutonomousStudio.tsx`, including **Create → Reel → Quick Reel | Film Studio** full-bleed lazy swap to `src/components/studio/video/VideoStudioWorkspace.tsx`) -> **Publish** (`src/components/studio/PublishingHubWorkspace.tsx`).
 - Shared types `src/types.ts`; palettes `src/lib/theme/palettes.ts`; feed color cadence `src/lib/theme/cadenceEngine.ts`. Five canvas presets (`tiktok-9:16`, `ig-4:5`, `ig-3:4`, `ig-1:1`, `ig-9:16`) and four post formats (`PostFormat = 'carousel' | 'single' | 'meme' | 'reel'`).
 
 ## Commands
 - Install: `npm install` (`.npmrc` sets `legacy-peer-deps=true`; `package-lock.json` is the only lockfile).
 - `npm run dev` — Express + Vite on `http://localhost:3000`, binds `0.0.0.0` (`PORT` overrides).
-- `npm run lint` / `npm run typecheck` — both `tsc --noEmit` (with `noUnusedParameters: true`). `npm test` — Vitest (jsdom, `isolate: false`; 60 specs / 476 tests). Single file: `npx vitest run src/lib/qaAndRiskChecks.test.ts`; filter: `npm test -- <pattern>`; watch: `npm run test:watch`.
+- `npm run lint` / `npm run typecheck` — both `tsc --noEmit` (with `noUnusedParameters: true`). `npm test` — Vitest (jsdom, `isolate: false`; 61 specs / 479 tests). Single file: `npx vitest run src/lib/qaAndRiskChecks.test.ts`; filter: `npm test -- <pattern>`; watch: `npm run test:watch`.
 - `npm run test:e2e` — Playwright (`e2e/smoke.spec.ts`), auto-starts `npx tsx server.ts` on `:3000`, mobile 390px + desktop projects. Excluded from Vitest and not run by CI.
 - `npm run build` — production bundle -> `dist/`. `npm run preview`, `npm run clean` as defined.
 - `npm run start` — does **not** set `NODE_ENV`; without it it runs Vite middleware, not `dist/`. Production: `$env:NODE_ENV='production'; npm run start` (PowerShell).

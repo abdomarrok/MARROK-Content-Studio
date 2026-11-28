@@ -64,6 +64,11 @@ const MediaSearchModal = lazy(() =>
 const MotionExportModal = lazy(() =>
   import('./studio/motion/MotionExportModal.tsx').then((m) => ({ default: m.MotionExportModal }))
 );
+const VideoStudioWorkspace = lazy(() =>
+  import('./studio/video/VideoStudioWorkspace.tsx').then((m) => ({
+    default: m.VideoStudioWorkspace,
+  }))
+);
 
 interface AutonomousStudioProps {
   carousel: CarouselData;
@@ -87,7 +92,11 @@ interface AutonomousStudioProps {
   onShowToast: (msg: string) => void;
   savedPosts?: SavedPostRecord[];
   onOpenPublishScheduleModal?: (tab?: 'single' | 'bulk' | 'storage') => void;
+  reelEngineMode?: 'quick' | 'film-studio';
+  onReelEngineModeChange?: (mode: 'quick' | 'film-studio') => void;
+  activeFilmProjectId?: string | null;
   onOpenInFilmStudio?: (projectId: string) => void;
+  onAuthRequired?: () => void;
 }
 
 export const AutonomousStudio: React.FC<AutonomousStudioProps> = ({
@@ -112,7 +121,11 @@ export const AutonomousStudio: React.FC<AutonomousStudioProps> = ({
   onShowToast,
   savedPosts = [],
   onOpenPublishScheduleModal,
+  reelEngineMode,
+  onReelEngineModeChange,
+  activeFilmProjectId = null,
   onOpenInFilmStudio,
+  onAuthRequired,
 }) => {
   // Navigation Hook
   const { currentSlideIndex, currentSlideIndexRef, changeSlide } = useSlideNavigation({
@@ -146,6 +159,42 @@ export const AutonomousStudio: React.FC<AutonomousStudioProps> = ({
   );
 
   const activePostFormat: PostFormat = resolveEffectivePostFormat(carousel);
+  const [uncontrolledReelEngineMode, setUncontrolledReelEngineMode] = useState<'quick' | 'film-studio'>('quick');
+  const [uncontrolledFilmProjectId, setUncontrolledFilmProjectId] = useState<string | null>(null);
+  const activeReelEngineMode = reelEngineMode ?? uncontrolledReelEngineMode;
+  const effectiveFilmProjectId = activeFilmProjectId ?? uncontrolledFilmProjectId;
+  const isFilmStudioActive = activePostFormat === 'reel' && activeReelEngineMode === 'film-studio';
+
+  const handleReelEngineModeChange = useCallback(
+    (mode: 'quick' | 'film-studio') => {
+      if (mode === 'film-studio') {
+        setIsExpanded(false);
+        setIsMobileSheetOpen(false);
+        setMobileStudioTab('canvas');
+      }
+      if (onReelEngineModeChange) {
+        onReelEngineModeChange(mode);
+      } else {
+        setUncontrolledReelEngineMode(mode);
+      }
+    },
+    [onReelEngineModeChange]
+  );
+
+  const handleOpenInFilmStudio = useCallback(
+    (projectId: string) => {
+      setIsExpanded(false);
+      setIsMobileSheetOpen(false);
+      setMobileStudioTab('canvas');
+      if (onOpenInFilmStudio) {
+        onOpenInFilmStudio(projectId);
+      } else {
+        setUncontrolledFilmProjectId(projectId);
+        handleReelEngineModeChange('film-studio');
+      }
+    },
+    [onOpenInFilmStudio, handleReelEngineModeChange]
+  );
 
   // Inspector & Viewport States
   const [showSafeZones, setShowSafeZones] = useState(false);
@@ -416,6 +465,10 @@ export const AutonomousStudio: React.FC<AutonomousStudioProps> = ({
   const handleSwitchPostFormat = (nextFormat: PostFormat) => {
     if (nextFormat === activePostFormat) return;
 
+    if (nextFormat !== 'reel' && activeReelEngineMode === 'film-studio') {
+      handleReelEngineModeChange('quick');
+    }
+
     const result = switchCarouselPostFormat(carousel, nextFormat, {
       activeSlideIndex: currentSlideIndexRef.current,
       theme,
@@ -471,6 +524,7 @@ export const AutonomousStudio: React.FC<AutonomousStudioProps> = ({
   useStudioShortcutsAndClipboard({
     slidesCount: carousel.slides.length,
     isExpanded,
+    disabled: isFilmStudioActive,
     onCollapseExpanded: handleCollapseExpanded,
     onChangeSlide: changeSlide,
     onPasteImageFile: handlePasteImageFromClipboard,
@@ -640,6 +694,8 @@ export const AutonomousStudio: React.FC<AutonomousStudioProps> = ({
         pipelineStatus={pipelineStatus}
         activePostFormat={activePostFormat}
         onSwitchPostFormat={handleSwitchPostFormat}
+        reelEngineMode={activeReelEngineMode}
+        onReelEngineModeChange={handleReelEngineModeChange}
         isExpanded={isExpanded}
         onSetIsExpanded={setIsExpanded}
         isSheetOpen={isSheetOpen}
@@ -672,22 +728,39 @@ export const AutonomousStudio: React.FC<AutonomousStudioProps> = ({
         onShowToast={onShowToast}
       />
 
-      {/* 1.5 Honest Offline Fallback Warning Banner */}
-      {isOfflineDraft && activePostFormat !== 'reel' && (
-        <OfflineFallbackBanner
-          carousel={carousel}
-          theme={theme}
-          promptInput={promptInput}
-          isGenerating={isGenerating}
-          isSyncingAllArabic={isSyncingAllArabic}
-          onSetPromptInput={setPromptInput}
-          onSyncAllSlidesArabic={() => void handleSyncAllSlidesArabic()}
-          onRetryWithAi={(overridePrompt) => void handleRunAutonomousPipeline(overridePrompt)}
-        />
-      )}
+      {isFilmStudioActive ? (
+        <Suspense
+          fallback={
+            <div className="flex-1 flex items-center justify-center text-xs font-mono text-slate-400">
+              Loading Film Studio...
+            </div>
+          }
+        >
+          <VideoStudioWorkspace
+            theme={theme}
+            initialProjectId={effectiveFilmProjectId}
+            onShowToast={onShowToast}
+            onAuthRequired={onAuthRequired}
+          />
+        </Suspense>
+      ) : (
+        <>
+          {/* 1.5 Honest Offline Fallback Warning Banner */}
+          {isOfflineDraft && activePostFormat !== 'reel' && (
+            <OfflineFallbackBanner
+              carousel={carousel}
+              theme={theme}
+              promptInput={promptInput}
+              isGenerating={isGenerating}
+              isSyncingAllArabic={isSyncingAllArabic}
+              onSetPromptInput={setPromptInput}
+              onSyncAllSlidesArabic={() => void handleSyncAllSlidesArabic()}
+              onRetryWithAi={(overridePrompt) => void handleRunAutonomousPipeline(overridePrompt)}
+            />
+          )}
 
-      {/* 2. Fixed Studio Shell: Left Sticky 9:16 Stage | Right Categorized Inspector */}
-      <div className="lg:flex-1 lg:min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-stretch">
+          {/* 2. Fixed Studio Shell: Left Sticky 9:16 Stage | Right Categorized Inspector */}
+          <div className="lg:flex-1 lg:min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-stretch">
         <StudioStageConsole
           carousel={carousel}
           displayedCarousel={displayedCarousel}
@@ -901,7 +974,7 @@ export const AutonomousStudio: React.FC<AutonomousStudioProps> = ({
                 onExportVideoCardMp4={() => {
                   void handleExportSingleSlideVideoMp4(30);
                 }}
-                onOpenInFilmStudio={onOpenInFilmStudio}
+                onOpenInFilmStudio={handleOpenInFilmStudio}
                 onShowToast={onShowToast}
               />
             )}
@@ -1128,6 +1201,8 @@ export const AutonomousStudio: React.FC<AutonomousStudioProps> = ({
         onCompareBeforeEnd={() => setIsComparingBefore(false)}
         onShowToast={onShowToast}
       />
+        </>
+      )}
 
       {/* Motion Reel Export Modal */}
       {isMotionExportOpen && (

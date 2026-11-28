@@ -3,7 +3,7 @@
 **Document Version:** 1.2.0  
 **Verification Date:** November 2026  
 **Auditor:** Senior Software Architect & Engineering Lead  
-**Scope:** Complete Codebase, Test Suite (60 Test Suites / 476 Tests), Local Express Film Studio, Serverless Backend & Build Artifacts  
+**Scope:** Complete Codebase, Test Suite (61 Test Suites / 479 Tests), Local Express Film Studio (`Create → Reel → Film Studio`), Serverless Backend & Build Artifacts  
 
 ---
 
@@ -24,8 +24,8 @@ The MARROK Content Studio is a high-grade, production-deployed web application c
 | **AI Generation Key Pool Cascade** | **Fully Operational** | 100% (Vitest) | Multi-key failover -> zero-cost Pollinations fallback -> local offline synthesizer. |
 | **AI Image & Flux Fallback** | **Fully Operational** | 100% (Vitest) | Gemini 9:16 text-to-image with zero-cost Flux fallback when keys expire. |
 | **Single-Slide Video Muxing** | **Fully Operational** | 100% (Vitest) | Browser `MediaRecorder` + audio preservation with MARROK vector chrome. |
-| **9:16 Motion Reel Engine (`Create → Reel`)** | **Fully Operational** | 100% (Vitest) | In-browser damped harmonic springs, 48kHz procedural SFX (`click`, `pop`, `thump`, `whoosh`). |
-| **Film Studio (`video-studio/`)** | **Fully Operational** | 100% (Vitest) | Multi-act 16:9 & 9:16 deterministic HTML/DOM + ElevenLabs/Gemini VO + FFmpeg sidechain mix & Playwright render (`server.ts`). |
+| **9:16 Quick Reel (`Create → Reel → Quick Reel`)** | **Fully Operational** | 100% (Vitest) | In-browser damped harmonic springs, 48kHz procedural SFX (`click`, `pop`, `thump`, `whoosh`). |
+| **Film Studio (`Create → Reel → Film Studio`)** | **Fully Operational** | 100% (Vitest) | Full-bleed lazy sub-mode inside `Create → Reel`; multi-act 16:9 & 9:16 deterministic HTML/DOM + ElevenLabs/Gemini VO + FFmpeg sidechain mix & Playwright render (`server.ts`). |
 | **Export Formats (5-in-1 ZIP, JPG)**| **Fully Operational** | 100% (Vitest) | Slides, bilingual captions, first comment, citations, metadata all bundled. |
 | **Neon PostgreSQL Cloud Vault** | **Operational with Fallback**| 100% (Vitest) | Atomic upserts via `JSONB`; auto-falls back to local JSON and IndexedDB. |
 | **Buffer GraphQL Publishing** | **Operational** | Unit Tested | Direct API dispatch for Instagram, Facebook, LinkedIn (10-post free queue). |
@@ -113,13 +113,13 @@ The MARROK Content Studio is a high-grade, production-deployed web application c
 - Legacy bundled sample-post JSON seeds have been retired; Vault persistence uses Neon PostgreSQL with honest IndexedDB fallback (`src/lib/storage/postsVaultClient.ts`).
 
 ### 4.2 Decomposed Studio & Server Modules
-- **Create Workspace (`src/components/AutonomousStudio.tsx`, 1,164 LOC):** Decomposed into cohesive feature hooks and stage UI:
+- **Create Workspace (`src/components/AutonomousStudio.tsx`, 1,222 LOC):** Top-level header returns to 2 clean phases (**Create** → **Publish**), with `Create → Reel` exposing a segmented **`Quick Reel | Film Studio`** sub-mode toggle that swaps full-bleed into the lazy-loaded `VideoStudioWorkspace`. Decomposed into cohesive feature hooks and stage UI:
   - `src/hooks/useStudioHistory.ts` (single Undo/Redo + before-edits comparison stack)
   - `src/hooks/useAutonomousGeneration.ts` (AI generation orchestration & pipeline hydration)
   - `src/hooks/useVisualDirectorActions.ts` (auto-layout watcher, slide/diagram CRUD, visual director actions)
   - `src/hooks/useBilingualSlideSync.ts` (Arabic slide/deck sync, vision photo captioning, video storyboard switching)
   - `src/components/studio/panels/StudioStageConsole.tsx` (under-canvas slide strip, delivery bar, fallback banner)
-- **Film Studio (`src/components/studio/video/VideoStudioWorkspace.tsx`, 395 LOC):** Controller state, polling, and job actions extracted into `src/components/studio/video/useVideoStudioController.ts` and inspector forms into `VideoStudioInspectorPanels.tsx`. Express routes (`video-studio/studio/expressRouter.mjs`, 1,035 LOC) reuse canonical session auth injected from `server.ts` (`src/lib/security/sessionAuth.ts`).
+- **Film Studio (`src/components/studio/video/VideoStudioWorkspace.tsx`, 396 LOC):** Mounted as a full-bleed lazy sub-mode under `Create → Reel → Film Studio` (separate Vite chunk). Controller state, polling, and job actions live in `src/components/studio/video/useVideoStudioController.ts` and inspector forms in `VideoStudioInspectorPanels.tsx`. Express routes (`video-studio/studio/expressRouter.mjs`, 1,035 LOC) reuse canonical session auth injected from `server.ts` (`src/lib/security/sessionAuth.ts`).
 - **Archetype & Review Panels:** `ArchetypeControls.tsx` (`736 LOC`) and `WeeklyProgramReviewPanel.tsx` (`879 LOC`).
 - **Server-Safe Shared Helpers:** Pure text/HTML/scoring/Telegram helpers live in `src/lib/gather/topicTextScoring.ts` (reducing `api/controllers/mediaController.ts` to 2,451 LOC), staging/quota/fingerprint helpers live in `src/lib/publish/publishOutbox.ts`, and SHA-1 Cloudinary signing lives in server-only `src/lib/publish/cloudinarySigning.ts` (reducing `api/controllers/publishController.ts` to 3,284 LOC).
 - **Unified HTTP Client (`src/lib/network/httpClient.ts`):** Authenticated client API calls standardize on `fetchAuthedJson`.
@@ -163,6 +163,6 @@ The codebase passes all regression and architecture boundary tests:
 ```bash
 npm run lint && npm run video:lint && npm test && npm run build
 ```
-- **Test Files:** 60 passed (60) — 476 tests passed
+- **Test Files:** 61 passed (61) — 479 tests passed
 - **Pass Rate:** 100%
 
