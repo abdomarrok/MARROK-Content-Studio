@@ -220,14 +220,24 @@ export const PublishingHubWorkspace: React.FC<PublishingHubWorkspaceProps> = ({
     void loadTikTokMusic();
   }, [loadStatus, loadTikTokMusic]);
 
+  const stopAudioPreview = useCallback(() => {
+    const activeAudio = audioRef.current;
+    if (!activeAudio) return;
+    activeAudio.onended = null;
+    activeAudio.onerror = null;
+    audioRef.current = null;
+    try {
+      activeAudio.pause();
+    } catch {
+      // Ignore pause errors on detached/unloaded media elements
+    }
+  }, []);
+
   useEffect(() => {
     return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
+      stopAudioPreview();
     };
-  }, []);
+  }, [stopAudioPreview]);
 
   useEffect(() => {
     if (!showConnectionsMenu) return;
@@ -342,25 +352,42 @@ export const PublishingHubWorkspace: React.FC<PublishingHubWorkspaceProps> = ({
     }
 
     if (playingTrackId === target.musicSoundId && audioRef.current) {
-      audioRef.current.pause();
+      stopAudioPreview();
       setPlayingTrackId(null);
       return;
     }
 
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
+    stopAudioPreview();
 
     const audio = new Audio(target.previewUrl);
     audio.volume = 0.65;
-    audio.onended = () => setPlayingTrackId(null);
+    audio.onended = () => {
+      if (audioRef.current === audio) {
+        audioRef.current = null;
+        setPlayingTrackId(null);
+      }
+    };
     audio.onerror = () => {
-      setPlayingTrackId(null);
-      onShowToast('Could not play audio preview');
+      if (audioRef.current === audio) {
+        audioRef.current = null;
+        setPlayingTrackId(null);
+        onShowToast('Could not play audio preview');
+      }
     };
     audioRef.current = audio;
     setPlayingTrackId(target.musicSoundId);
-    void audio.play();
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch((err: unknown) => {
+        const isAbort = err instanceof Error && err.name === 'AbortError';
+        if (isAbort || audioRef.current !== audio) {
+          return;
+        }
+        audioRef.current = null;
+        setPlayingTrackId(null);
+        onShowToast('Could not play audio preview');
+      });
+    }
   };
 
   const handleShuffleTrendingTrack = () => {
@@ -372,7 +399,7 @@ export const PublishingHubWorkspace: React.FC<PublishingHubWorkspaceProps> = ({
     if (picked) {
       setSelectedMusicSoundId(picked.musicSoundId);
       if (playingTrackId && audioRef.current) {
-        audioRef.current.pause();
+        stopAudioPreview();
         setPlayingTrackId(null);
       }
       onShowToast(`♪ Selected trending track: ${picked.name} — ${picked.artist}`);
@@ -549,7 +576,7 @@ export const PublishingHubWorkspace: React.FC<PublishingHubWorkspaceProps> = ({
     }
 
     if (audioRef.current) {
-      audioRef.current.pause();
+      stopAudioPreview();
       setPlayingTrackId(null);
     }
 

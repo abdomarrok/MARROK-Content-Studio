@@ -269,6 +269,7 @@ describe('Inbox -> Draft -> Schedule Workflow, Scoring, Quality Gates & Safety',
       deck: validDeck,
     };
 
+    const futureDatePart = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
     const overloadedScheduledPosts: SavedPostRecord[] = [0, 1, 2].map((i) => ({
       id: `post_sched_${i}`,
       title: `Scheduled Optimization #${i + 1}`,
@@ -277,7 +278,7 @@ describe('Inbox -> Draft -> Schedule Workflow, Scoring, Quality Gates & Safety',
       postStatus: 'validated',
       humanApproved: true,
       verifiedNumbers: true,
-      scheduledFor: `2026-12-10T1${i}:00:00.000Z`,
+      scheduledFor: `${futureDatePart}T1${i}:00:00.000Z`,
       slideCount: 8,
       qaPassed: true,
       createdAt: new Date().toISOString(),

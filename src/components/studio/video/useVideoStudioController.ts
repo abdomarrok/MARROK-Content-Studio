@@ -412,7 +412,10 @@ export function useVideoStudioController({
     const audio = masterAudioRef.current;
     if (masterAudioUrl && audio) {
       audio.currentTime = startT;
-      audio.play().catch(() => {});
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
     }
 
     const tick = (now: number) => {
@@ -547,7 +550,14 @@ export function useVideoStudioController({
         stemAudioRef.current = null;
       }
     });
-    audio.play().catch((err) => onShowToast(`⚠️ ${err.message}`));
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch((err: unknown) => {
+        const isAbort = err instanceof Error && err.name === 'AbortError';
+        if (isAbort || stemAudioRef.current?.audio !== audio) return;
+        onShowToast(`⚠️ ${err instanceof Error ? err.message : 'Audio playback failed'}`);
+      });
+    }
   };
 
   const handleBinaryUpload = async (file: File, filename: string, target: 'assets' | 'audio') => {
