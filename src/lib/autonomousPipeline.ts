@@ -1,8 +1,8 @@
-import { CarouselData, SlideData, ThemePalette } from '../types';
-import { sanitizeFullCarousel } from './text/sanitizer';
-import { autoFitTextToLimits, autoPolishHeadline } from './text/headlines';
-import { fixArabicPunctuation } from './text/arabicBiDi';
-import { runQAChecks, CHAR_LIMITS } from './qaChecks';
+import { CarouselData, SlideData, ThemePalette } from '../types.ts';
+import { sanitizeFullCarousel } from './text/sanitizer.ts';
+import { autoFitTextToLimits, autoPolishHeadline } from './text/headlines.ts';
+import { fixArabicPunctuation } from './text/arabicBiDi.ts';
+import { runQAChecks, CHAR_LIMITS } from './qaChecks.ts';
 import {
   synthesizeCarousel,
   resolveDomainTheme,
@@ -14,12 +14,12 @@ import {
   applyDeckAwareAutoLayout,
   deriveCoverTeaserForSlide,
   resolveSlide1CoverStyle,
-} from './synthesis';
-import { parseCarouselData } from './validation/carousel';
-import { parseImageDataUrl } from './validation/image';
-import { createRequestDeadline } from './network/requestDeadline';
-import { getCustomGeminiHeaders } from './network/httpClient';
-import { withClientAuthHeaders } from './security/clientSessionToken';
+} from './synthesis/index.ts';
+import { parseCarouselData } from './validation/carousel.ts';
+import { parseImageDataUrl } from './validation/image.ts';
+import { createRequestDeadline } from './network/requestDeadline.ts';
+import { getCustomGeminiHeaders } from './network/httpClient.ts';
+import { withClientAuthHeaders } from './security/clientSessionToken.ts';
 
 const GENERATION_REQUEST_TIMEOUT_MS = 90000;
 const IMAGE_REQUEST_TIMEOUT_MS = 50000;

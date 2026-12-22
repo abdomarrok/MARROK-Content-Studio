@@ -200,6 +200,37 @@ describe('Architecture Governance & Boundary Enforcement', () => {
       expect(totalFiles).toBeLessThanOrEqual(12);
       expect(totalFiles).toBe(11); // Currently exactly 11 files
     });
+
+    it('enforces explicit file extensions on relative imports in api/ and src/lib/ for Vercel Node ESM', async () => {
+      const serverAndLibFiles = [
+        ...(await getSourceFiles(apiDir)),
+        ...(await getSourceFiles(path.resolve(srcDir, 'lib'))),
+      ].filter((file) => {
+        const norm = normalizePath(file);
+        return !norm.endsWith('.test.ts') && !norm.endsWith('.test.tsx') && !norm.endsWith('.d.ts');
+      });
+
+      const relativeSpecRe = /(?:from|import\s*\()\s*['"](\.\.?\/[^'"]+)['"]|^\s*import\s+['"](\.\.?\/[^'"]+)['"]/gm;
+      const validExtRe = /\.(ts|tsx|js|jsx|mjs|cjs|json)$/;
+      const violations: string[] = [];
+
+      for (const file of serverAndLibFiles) {
+        const content = await fs.readFile(file, 'utf-8');
+        relativeSpecRe.lastIndex = 0;
+        let match: RegExpExecArray | null;
+        while ((match = relativeSpecRe.exec(content)) !== null) {
+          const spec = match[1] || match[2];
+          if (spec && !validExtRe.test(spec)) {
+            violations.push(`${path.relative(rootDir, file)} -> '${spec}'`);
+          }
+        }
+      }
+
+      expect(
+        violations,
+        `Relative imports missing explicit extensions (breaks Node ESM on Vercel):\n${violations.join('\n')}`
+      ).toEqual([]);
+    });
   });
 
   describe('5. Type Safety & Client Bundle Hygiene Guards', () => {

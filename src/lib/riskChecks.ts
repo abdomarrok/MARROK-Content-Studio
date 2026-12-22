@@ -9,9 +9,9 @@
  * 5. Repetition: Flags repeated headlines, repeated diagram variants, or duplicate body copy.
  */
 
-import { CarouselData, NumericEvidenceDiscrepancy } from '../types';
-import { isPlaceholderOrEmptyBrandValue } from './bundledTechSvgs';
-import { extractSlideText } from './text/slideText';
+import { CarouselData, NumericEvidenceDiscrepancy } from '../types.ts';
+import { isPlaceholderOrEmptyBrandValue } from './bundledTechSvgs.ts';
+import { extractSlideText } from './text/slideText.ts';
 
 export type RiskStatus = 'PASS' | 'WARN' | 'BLOCK';
 

@@ -1,4 +1,4 @@
-import { CarouselData } from '../types';
+import { CarouselData } from '../types.ts';
 
 /**
  * Default starter template used for initial application hydration
