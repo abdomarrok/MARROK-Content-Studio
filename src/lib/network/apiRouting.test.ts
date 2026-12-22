@@ -7,6 +7,7 @@ import {
   hashPasswordScrypt,
   resetAuthStateForTest,
 } from '../security/sessionAuth.ts';
+import { evaluateCorsOrigin } from '../security/corsPolicy.ts';
 import authFn, { config as authCfg } from '../../../netlify/functions/auth.ts';
 import postsFn, { config as postsCfg } from '../../../netlify/functions/posts.ts';
 import generateFn, { config as generateCfg } from '../../../netlify/functions/generate.ts';
@@ -149,6 +150,27 @@ describe('Netlify & Vercel API Routing + Strict CORS', () => {
     });
     expect(deniedRes.status).toBe(403);
     expect(deniedRes.headers.get('access-control-allow-origin')).toBeNull();
+  });
+
+  it('allows Vercel system deployment hostnames automatically while still rejecting unrelated origins', () => {
+    const env: NodeJS.ProcessEnv = {
+      NODE_ENV: 'production',
+      VERCEL_PROJECT_PRODUCTION_URL: 'marrok-tik-tok-carousel-studio.vercel.app',
+      VERCEL_URL: 'marrok-tik-tok-carousel-studio-abc123.vercel.app',
+    };
+    const prodResult = evaluateCorsOrigin('https://marrok-tik-tok-carousel-studio.vercel.app', env);
+    expect(prodResult.allowed).toBe(true);
+    expect(prodResult.allowOriginHeader).toBe('https://marrok-tik-tok-carousel-studio.vercel.app');
+
+    const previewResult = evaluateCorsOrigin(
+      'https://marrok-tik-tok-carousel-studio-abc123.vercel.app',
+      env
+    );
+    expect(previewResult.allowed).toBe(true);
+
+    const evilResult = evaluateCorsOrigin('https://evil-attacker.vercel.app', env);
+    expect(evilResult.allowed).toBe(false);
+    expect(evilResult.allowOriginHeader).toBeNull();
   });
 
   it('orders netlify.toml /api/* redirect strictly ahead of SPA fallback without force=true catch-all', async () => {

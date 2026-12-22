@@ -23,6 +23,13 @@ function normalizeOrigin(raw: string): string | null {
   }
 }
 
+function normalizeHostOrOrigin(raw: string): string | null {
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (!trimmed || trimmed === '*') return null;
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  return normalizeOrigin(candidate);
+}
+
 export interface CorsEvaluationResult {
   allowed: boolean;
   allowOriginHeader: string | null;
@@ -46,6 +53,17 @@ export function getAllowedOrigins(envOverride?: NodeJS.ProcessEnv): string[] {
 
   for (const item of rawList.split(',')) {
     const norm = normalizeOrigin(item);
+    if (norm) set.add(norm);
+  }
+
+  // Vercel injects these system hostnames without a protocol prefix.
+  const vercelHosts = [
+    readRuntimeEnv('VERCEL_PROJECT_PRODUCTION_URL', envOverride),
+    readRuntimeEnv('VERCEL_BRANCH_URL', envOverride),
+    readRuntimeEnv('VERCEL_URL', envOverride),
+  ];
+  for (const host of vercelHosts) {
+    const norm = normalizeHostOrOrigin(host);
     if (norm) set.add(norm);
   }
 
